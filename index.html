@@ -1,0 +1,2672 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- عنوان الصفحة - يمكن تغييره -->
+  <title>STRIDE — Premium Footwear</title>
+
+  <!-- خطوط جوجل - عصرية ورياضية -->
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Barlow:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- مكتبة GSAP للحركات الاحترافية -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    /* ═══════════════════════════════════════════
+       متغيرات الألوان والتصميم الأساسية
+       يمكن تغيير أي لون من هنا وسيتطبق على الكل
+    ═══════════════════════════════════════════ */
+    :root {
+      --red:        #45a3e6;
+      --red-dark:   #a4390b;
+      --blue:       #0057FF;
+      --blue-dark:  #003FBF;
+      --green:      #00C853;
+      --black:      #000000;
+      --gray-dark:  #194565;
+      --gray:       #9a9595;
+      --gray-mid:   #9db2b1;
+      --gray-light: #ffffff;
+      --white:      #F5F5F5;
+      --white-dim:  #000000;
+
+      /* الخطوط - يمكن تغييرها من هنا */
+      --font-display: 'Barlow Condensed', sans-serif;
+      --font-body:    'Barlow', sans-serif;
+      --font-mono:    'DM Mono', monospace;
+
+      /* متغيرات الحركة */
+      --ease: cubic-bezier(0.4, 0, 0.2, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --t: 0.3s;
+
+      /* رقم واتساب - غيّره هنا مباشرة */
+      --whatsapp-number: "212600000000";
+    }
+
+    /* ═══════════════════════════════════════════
+       إعادة التهيئة الأساسية
+    ═══════════════════════════════════════════ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; display: block; }
+    button { cursor: pointer; border: none; outline: none; background: none; font-family: inherit; }
+    a { color: inherit; text-decoration: none; }
+    input { outline: none; font-family: inherit; }
+    select { font-family: inherit; cursor: pointer; }
+
+    /* ═══════════════════════════════════════════
+       شاشة الإدخال التمهيدية (الأنيميشن عند التحميل)
+    ═══════════════════════════════════════════ */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--black);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .intro-bg-lines {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .intro-bg-lines::before,
+    .intro-bg-lines::after {
+      content: '';
+      position: absolute;
+      width: 200%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--red), transparent);
+      animation: scanLine 2s ease-in-out infinite;
+    }
+    .intro-bg-lines::before { top: 30%; animation-delay: 0s; }
+    .intro-bg-lines::after  { top: 70%; animation-delay: 0.5s; opacity: 0.4; }
+    @keyframes scanLine {
+      0%   { transform: translateX(-100%); }
+      100% { transform: translateX(50%); }
+    }
+
+    .intro-logo-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .intro-letters {
+      display: flex;
+      gap: 4px;
+    }
+
+    .intro-letter {
+      font-family: var(--font-display);
+      font-size: clamp(60px, 12vw, 120px);
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1;
+      opacity: 0;
+      transform: translateY(80px) skewY(8deg);
+      display: inline-block;
+    }
+
+    .intro-tagline {
+      font-family: var(--font-mono);
+      font-size: clamp(10px, 2vw, 14px);
+      letter-spacing: 0.4em;
+      color: var(--red);
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    .intro-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--red), var(--blue));
+      width: 0%;
+    }
+
+    .intro-wipe {
+      position: absolute;
+      inset: 0;
+      background: var(--red);
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+
+    /* ═══════════════════════════════════════════
+       التطبيق الرئيسي
+    ═══════════════════════════════════════════ */
+    #main-app { opacity: 0; min-height: 100vh; }
+
+    /* ═══════════════════════════════════════════
+       شريط التنقل / الهيدر
+    ═══════════════════════════════════════════ */
+    #site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(8,8,8,0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 0 clamp(16px, 4vw, 48px);
+      height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* الشعار */
+    .header-logo {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 26px;
+      letter-spacing: 0.05em;
+      color: var(--white);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .header-logo span { color: var(--red); }
+
+    /* شريط البحث */
+    .search-wrap {
+      flex: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+    }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray-light);
+      pointer-events: none;
+      font-size: 16px;
+    }
+    #search-input {
+      width: 100%;
+      background: var(--gray);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 10px 14px 10px 40px;
+      color: var(--white);
+      font-size: 14px;
+      transition: border-color var(--t) var(--ease), background var(--t) var(--ease);
+    }
+    #search-input::placeholder { color: var(--gray-light); }
+    #search-input:focus {
+      border-color: var(--red);
+      background: var(--gray-dark);
+    }
+
+    /* أزرار الهيدر */
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* اختيار اللغة */
+    #lang-select {
+      background: var(--gray);
+      border: 1px solid var(--gray-mid);
+      border-radius: 6px;
+      color: var(--white);
+      padding: 7px 10px;
+      font-size: 13px;
+      font-family: var(--font-mono);
+      transition: border-color var(--t);
+    }
+    #lang-select:hover { border-color: var(--red); }
+    #lang-select option { background: var(--gray-dark); }
+
+    /* زر العربة */
+    .cart-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: var(--gray);
+      border: 1px solid var(--gray-mid);
+      color: var(--white);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--t) var(--ease);
+    }
+    .cart-btn:hover { background: var(--red); border-color: var(--red); transform: scale(1.05); }
+
+    /* ═══════════════════════════════════════════
+       قسم البطل (الحذاء المميز)
+    ═══════════════════════════════════════════ */
+    #hero {
+      min-height: calc(100vh - 64px);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-left {
+      padding: clamp(40px, 6vw, 80px) clamp(24px, 5vw, 72px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,31,31,0.12);
+      border: 1px solid rgba(255,31,31,0.3);
+      border-radius: 4px;
+      padding: 6px 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: var(--red);
+      text-transform: uppercase;
+      width: fit-content;
+      margin-bottom: 24px;
+    }
+    .hero-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+      animation: pulse 1.5s ease infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity:1; transform: scale(1); }
+      50% { opacity:0.4; transform: scale(0.6); }
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(48px, 7vw, 96px);
+      font-weight: 900;
+      line-height: 0.9;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      margin-bottom: 20px;
+    }
+    .hero-title .accent { color: var(--red); }
+
+    .hero-desc {
+      font-size: clamp(13px, 1.5vw, 16px);
+      color: var(--white-dim);
+      line-height: 1.7;
+      max-width: 380px;
+      margin-bottom: 36px;
+    }
+
+    .hero-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+    .hero-price {
+      font-family: var(--font-display);
+      font-size: clamp(40px, 5vw, 60px);
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1;
+    }
+    .hero-price-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--gray-light);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* الأزرار الرئيسية */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: all var(--t) var(--ease-spring);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.1);
+      opacity: 0;
+      transition: opacity var(--t);
+    }
+    .btn:hover::after { opacity: 1; }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-red {
+      background: var(--red);
+      color: var(--white);
+      box-shadow: 0 4px 24px rgba(22, 106, 158, 0.35);
+    }
+    .btn-red:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(255,31,31,0.5); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--white);
+      border: 2px solid rgba(255,255,255,0.2);
+    }
+    .btn-outline:hover { border-color: var(--white); transform: translateY(-2px); }
+
+    .btn-blue {
+      background: var(--blue);
+      color: var(--white);
+      box-shadow: 0 4px 24px rgba(0,87,255,0.35);
+    }
+    .btn-blue:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); }
+
+    .btn-green {
+      background: var(--green);
+      color: #000;
+      box-shadow: 0 4px 24px rgba(0,200,83,0.3);
+      font-weight: 800;
+    }
+    .btn-green:hover { transform: translateY(-2px); }
+
+    .btn-ghost {
+      background: rgba(255,255,255,0.08);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.14); }
+
+    /* صورة البطل */
+    .hero-right {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at center, rgba(177, 210, 232, 0.12) 0%, transparent 70%);
+    }
+
+    .hero-shoe-stage {
+      position: relative;
+      width: 90%;
+      max-width: 520px;
+    }
+
+    .hero-glow {
+      position: absolute;
+      inset: -20%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(137, 167, 228, 0.2) 0%, transparent 65%);
+      animation: glowPulse 3s ease-in-out infinite;
+    }
+    @keyframes glowPulse {
+      0%,100% { opacity: 0.6; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+
+    .hero-shoe-img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: contain;
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(0 20px 60px rgba(0,0,0,0.6));
+      animation: floatShoe 4s ease-in-out infinite;
+    }
+    @keyframes floatShoe {
+      0%,100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-16px) rotate(-1deg); }
+    }
+
+    .hero-shoe-placeholder {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--gray) 0%, var(--gray-dark) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+      animation: floatShoe 4s ease-in-out infinite;
+      overflow: hidden;
+    }
+
+    .shoe-svg-icon {
+      width: 55%;
+      opacity: 0.3;
+      margin-bottom: 16px;
+    }
+
+    .placeholder-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--gray-light);
+      letter-spacing: 0.2em;
+    }
+
+    /* ═══════════════════════════════════════════
+       خط الإحصائيات
+    ═══════════════════════════════════════════ */
+    .stats-bar {
+      background: var(--gray-dark);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 20px clamp(24px, 5vw, 72px);
+      display: flex;
+      gap: 40px;
+      overflow-x: auto;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1;
+    }
+    .stat-num .red { color: var(--red); }
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--gray-light);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    /* ═══════════════════════════════════════════
+       عناوين الأقسام
+    ═══════════════════════════════════════════ */
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1;
+      letter-spacing: -0.01em;
+    }
+    .section-title .accent { color: var(--red); }
+
+    .section-sub {
+      font-size: 14px;
+      color: var(--white-dim);
+      margin-top: 6px;
+    }
+
+    .view-all-link {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: var(--red);
+      text-transform: uppercase;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--red);
+      white-space: nowrap;
+      transition: opacity var(--t);
+    }
+    .view-all-link:hover { opacity: 0.7; }
+
+    /* ═══════════════════════════════════════════
+       شبكة الأحذية الـ 12 الأفضل
+    ═══════════════════════════════════════════ */
+    #top-12-section {
+      padding: clamp(48px, 6vw, 80px) clamp(24px, 5vw, 72px);
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    /* بطاقة المنتج */
+    .product-card {
+      background: var(--gray-dark);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.05);
+      transition: transform 0.35s var(--ease-spring), box-shadow 0.35s var(--ease), border-color 0.35s var(--ease);
+      cursor: pointer;
+      position: relative;
+    }
+    .product-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+      border-color: rgba(255,31,31,0.3);
+    }
+
+    .card-img-wrap {
+      aspect-ratio: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-img-bg {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.4s var(--ease);
+      position: relative;
+    }
+    .product-card:hover .card-img-bg { transform: scale(1.04); }
+
+    .card-img-bg img {
+      width: 85%;
+      height: 85%;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 30px rgba(0,0,0,0.5));
+      transition: transform 0.4s var(--ease);
+    }
+    .product-card:hover .card-img-bg img { transform: rotate(-4deg) scale(1.06); }
+
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(8,8,8,0.8) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity var(--t) var(--ease);
+    }
+    .product-card:hover .card-overlay { opacity: 1; }
+
+    .card-quick-buy {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      opacity: 0;
+      transition: all var(--t) var(--ease-spring);
+      white-space: nowrap;
+      font-size: 13px;
+      padding: 10px 20px;
+    }
+    .product-card:hover .card-quick-buy {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--red);
+      color: var(--white);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      z-index: 3;
+    }
+    .card-badge.blue { background: var(--blue); }
+
+    .card-body {
+      padding: 14px 16px 16px;
+    }
+
+    .card-collection {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .card-name {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      text-transform: uppercase;
+      line-height: 1.1;
+      margin-bottom: 10px;
+      color: var(--white);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-price {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--white);
+    }
+    .card-price span {
+      font-size: 13px;
+      color: var(--gray-light);
+      font-weight: 400;
+    }
+
+    .card-colors {
+      display: flex;
+      gap: 5px;
+    }
+    .color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.15);
+      transition: transform var(--t) var(--ease-spring), border-color var(--t);
+    }
+    .color-dot:hover { transform: scale(1.4); border-color: var(--white); }
+    .color-dot.active { border-color: var(--white); transform: scale(1.2); }
+
+    /* لا توجد نتائج */
+    .no-results {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--gray-light);
+    }
+    .no-results h3 {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    /* ═══════════════════════════════════════════
+       قسم المجموعات
+    ═══════════════════════════════════════════ */
+    #collections-section {
+      padding: 0 clamp(24px, 5vw, 72px) clamp(64px, 8vw, 100px);
+    }
+
+    .collections-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .collection-card {
+      height: 180px;
+      border-radius: 14px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: transform 0.3s var(--ease-spring), box-shadow 0.3s var(--ease);
+    }
+    .collection-card:hover {
+      transform: translateY(-6px) scale(1.01);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+
+    .collection-bg {
+      position: absolute;
+      inset: 0;
+      transition: transform 0.4s var(--ease);
+    }
+    .collection-card:hover .collection-bg { transform: scale(1.06); }
+
+    .collection-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 100%);
+      transition: background 0.3s var(--ease);
+    }
+    .collection-card:hover .collection-overlay {
+      background: linear-gradient(135deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.15) 100%);
+    }
+
+    .collection-content {
+      position: absolute;
+      inset: 0;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .collection-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.6);
+    }
+
+    .collection-name {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 3vw, 36px);
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1;
+      color: var(--white);
+    }
+
+    .collection-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .collection-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: rgba(255,255,255,0.5);
+    }
+
+    .arrow-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      font-size: 16px;
+      transition: all var(--t) var(--ease-spring);
+    }
+    .collection-card:hover .arrow-btn {
+      background: var(--red);
+      transform: translateX(4px);
+    }
+
+    /* ═══════════════════════════════════════════
+       صفحة تفاصيل المجموعة
+    ═══════════════════════════════════════════ */
+    #collection-detail-page {
+      display: none;
+      min-height: 100vh;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: var(--black);
+      overflow-y: auto;
+    }
+    #collection-detail-page.open { display: block; }
+
+    .collection-detail-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(8,8,8,0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 16px clamp(24px, 5vw, 72px);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--white);
+      transition: color var(--t), gap var(--t);
+    }
+    .back-btn:hover { color: var(--red); gap: 12px; }
+
+    .collection-detail-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .collection-detail-body {
+      padding: clamp(32px, 4vw, 60px) clamp(24px, 5vw, 72px);
+    }
+
+    /* ═══════════════════════════════════════════
+       نافذة تفاصيل المنتج (Modal)
+    ═══════════════════════════════════════════ */
+    #product-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s var(--ease);
+    }
+    #product-modal.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-box {
+      background: var(--gray-dark);
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.08);
+      width: 100%;
+      max-width: 860px;
+      max-height: 92vh;
+      overflow-y: auto;
+      position: relative;
+      z-index: 1;
+      transform: translateY(40px) scale(0.97);
+      transition: transform 0.35s var(--ease-spring);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    #product-modal.open .modal-box {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      color: var(--white);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      transition: all var(--t) var(--ease);
+    }
+    .modal-close:hover { background: var(--red); transform: rotate(90deg); }
+
+    .modal-img-side {
+      background: var(--gray);
+      border-radius: 20px 0 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      min-height: 380px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .modal-img-glow {
+      position: absolute;
+      inset: -20%;
+      border-radius: 50%;
+      opacity: 0.3;
+    }
+
+    .modal-shoe-img {
+      width: 100%;
+      max-width: 280px;
+      aspect-ratio: 1;
+      object-fit: contain;
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 20px 40px rgba(0,0,0,0.5));
+    }
+
+    .modal-shoe-placeholder {
+      width: 100%;
+      max-width: 280px;
+      aspect-ratio: 1;
+      border-radius: 12px;
+      background: var(--gray-mid);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .modal-info-side {
+      padding: 36px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .modal-collection-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--red);
+      text-transform: uppercase;
+    }
+
+    .modal-name {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3vw, 38px);
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1.05;
+    }
+
+    .modal-price {
+      font-family: var(--font-display);
+      font-size: 42px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    /* اختيار اللون */
+    .option-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: var(--white-dim);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .color-picker {
+      display: flex;
+      gap: 10px;
+    }
+    .color-swatch {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      transition: transform var(--t) var(--ease-spring), border-color var(--t);
+      cursor: pointer;
+      outline: none;
+    }
+    .color-swatch:hover { transform: scale(1.2); }
+    .color-swatch.selected {
+      border-color: var(--white);
+      transform: scale(1.15);
+    }
+
+    /* اختيار المقاس */
+    .size-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .size-btn {
+      min-width: 52px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--gray);
+      border: 1.5px solid rgba(255,255,255,0.1);
+      color: var(--white-dim);
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      transition: all var(--t) var(--ease-spring);
+      text-align: center;
+    }
+    .size-btn:hover { border-color: var(--white); color: var(--white); transform: scale(1.06); }
+    .size-btn.selected {
+      background: var(--red);
+      border-color: var(--red);
+      color: var(--white);
+      transform: scale(1.06);
+    }
+    .size-btn.unavailable {
+      opacity: 0.25;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    /* أزرار الشراء */
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-actions .btn {
+      width: 100%;
+      font-size: 15px;
+      padding: 14px 20px;
+    }
+
+    /* ═══════════════════════════════════════════
+       بوابة الدفع (Payment Gateway - Placeholder)
+    ═══════════════════════════════════════════ */
+    #payment-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s var(--ease);
+    }
+    #payment-modal.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .payment-box {
+      background: var(--gray-dark);
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.08);
+      width: 100%;
+      max-width: 440px;
+      padding: 36px;
+      position: relative;
+      z-index: 1;
+      transform: scale(0.95);
+      transition: transform 0.3s var(--ease-spring);
+    }
+    #payment-modal.open .payment-box { transform: scale(1); }
+
+    .payment-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .payment-title {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .payment-icons {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .pay-icon {
+      background: var(--gray);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--white-dim);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--white-dim);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .form-input {
+      width: 100%;
+      background: var(--gray);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: var(--white);
+      font-size: 15px;
+      transition: border-color var(--t);
+    }
+    .form-input:focus { border-color: var(--red); }
+    .form-input::placeholder { color: var(--gray-light); }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .secure-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--green);
+      margin-bottom: 20px;
+      letter-spacing: 0.08em;
+    }
+
+    /* ═══════════════════════════════════════════
+       تذييل الصفحة
+    ═══════════════════════════════════════════ */
+    #site-footer {
+      background: var(--gray-dark);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: clamp(40px, 5vw, 64px) clamp(24px, 5vw, 72px) 28px;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 48px;
+    }
+
+    .footer-brand-name {
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+    .footer-brand-name span { color: var(--red); }
+
+    .footer-desc {
+      font-size: 14px;
+      color: var(--white-dim);
+      line-height: 1.6;
+      max-width: 280px;
+    }
+
+    .footer-col-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gray-light);
+      margin-bottom: 16px;
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .footer-links li a {
+      font-size: 14px;
+      color: var(--white-dim);
+      transition: color var(--t);
+    }
+    .footer-links li a:hover { color: var(--white); }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: gap;
+      gap: 12px;
+    }
+    .footer-copy {
+      font-size: 13px;
+      color: var(--gray-light);
+    }
+
+    /* ═══════════════════════════════════════════
+       حالة البحث - إخفاء / إظهار
+    ═══════════════════════════════════════════ */
+    .product-card.hidden-by-search { display: none; }
+
+    /* ═══════════════════════════════════════════
+       تأثيرات الظهور عند التمرير (Scroll Reveal)
+    ═══════════════════════════════════════════ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+    }
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+    .reveal-delay-5 { transition-delay: 0.5s; }
+
+    /* ═══════════════════════════════════════════
+       شريط الإشعارات (Toast)
+    ═══════════════════════════════════════════ */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--gray-dark);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 14px 20px;
+      font-size: 14px;
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 320px;
+      animation: toastIn 0.4s var(--ease-spring) forwards;
+      pointer-events: all;
+    }
+    .toast.removing { animation: toastOut 0.3s var(--ease) forwards; }
+    .toast-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    @keyframes toastIn {
+      from { opacity:0; transform: translateX(40px); }
+      to   { opacity:1; transform: translateX(0); }
+    }
+    @keyframes toastOut {
+      from { opacity:1; transform: translateX(0); }
+      to   { opacity:0; transform: translateX(40px); }
+    }
+
+    /* ═══════════════════════════════════════════
+       ريسبونسيف (Responsive)
+    ═══════════════════════════════════════════ */
+    @media (max-width: 1024px) {
+      .products-grid { grid-template-columns: repeat(3, 1fr); }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      #hero { grid-template-columns: 1fr; }
+      .hero-right { display: none; }
+      .hero-left { padding: 48px 24px; }
+      .products-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .modal-box { grid-template-columns: 1fr; }
+      .modal-img-side { display: none; }
+      .footer-top { grid-template-columns: 1fr; }
+      .stats-bar { gap: 24px; }
+    }
+
+    @media (max-width: 480px) {
+      .products-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .header-logo { font-size: 22px; }
+      .search-wrap { max-width: 160px; }
+      .collections-grid { grid-template-columns: 1fr; }
+    }
+
+    /* RTL support للعربية */
+    html[dir="rtl"] .hero-badge::before { margin-left: 0; margin-right: 0; }
+    html[dir="rtl"] .back-btn { flex-direction: row-reverse; }
+    html[dir="rtl"] .search-icon { left: auto; right: 14px; }
+    html[dir="rtl"] #search-input { padding: 10px 40px 10px 14px; }
+  </style>
+</head>
+
+<body>
+
+<!-- ════════════════════════════════════════════════
+     شاشة الإدخال التمهيدية (Intro Screen)
+════════════════════════════════════════════════ -->
+<div id="intro-screen" aria-hidden="true">
+  <div class="intro-bg-lines"></div>
+
+  <div class="intro-logo-wrap">
+    <!-- حروف الشعار - تظهر واحدة تلو الأخرى -->
+    <div class="intro-letters" id="intro-letters">
+      <!-- تُبنى ديناميكياً بالجافاسكريبت -->
+    </div>
+    <div class="intro-tagline" id="intro-tagline">Premium Footwear Collection</div>
+  </div>
+
+  <!-- شريط التحميل -->
+  <div class="intro-bar" id="intro-bar"></div>
+
+  <!-- ستارة الانتقال -->
+  <div class="intro-wipe" id="intro-wipe"></div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     التطبيق الرئيسي
+════════════════════════════════════════════════ -->
+<div id="main-app">
+
+  <!-- ── الهيدر / شريط التنقل ── -->
+  <header id="site-header">
+    <!-- الشعار -->
+    <div class="header-logo">STR<span>I</span>DE</div>
+
+    <!-- شريط البحث الذكي -->
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input
+        type="text"
+        id="search-input"
+        data-key="searchPlaceholder"
+        placeholder="Search shoes..."
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </div>
+
+    <!-- الجانب الأيمن من الهيدر -->
+    <div class="header-right">
+      <!-- اختيار اللغة -->
+      <select id="lang-select" title="Language / اللغة" onchange="setLanguage(this.value)">
+        <option value="en">🇬🇧 EN</option>
+        <option value="ar">🇸🇦 AR</option>
+        <option value="fr">🇫🇷 FR</option>
+        <option value="es">🇪🇸 ES</option>
+        <option value="it">🇮🇹 IT</option>
+      </select>
+
+      <!-- زر العربة -->
+      <button class="cart-btn" title="Cart" onclick="showToast('🛒 ' + T('cartEmpty'), 'blue')">🛒</button>
+    </div>
+  </header>
+
+
+  <!-- ── قسم البطل المميز ── -->
+  <section id="hero">
+
+    <!-- النص والأزرار -->
+    <div class="hero-left">
+      <div class="hero-badge" data-key="featuredBadge">● New Drop</div>
+
+      <h1 class="hero-title" id="hero-title">
+        AIR<br/>JORDAN<br/><span class="accent">1 RETRO</span>
+      </h1>
+
+      <p class="hero-desc" data-key="heroDesc">
+        Legendary design meets premium comfort. The icon reborn for a new generation of street and sport.
+      </p>
+
+      <div class="hero-price-row">
+        <div class="hero-price" id="hero-price">$180</div>
+        <div class="hero-price-label" data-key="priceLabel">Starting Price</div>
+      </div>
+
+      <div class="hero-actions">
+        <button class="btn btn-red" onclick="openProductModal(PRODUCTS[0])" data-key="shopNow">Shop Now ↗</button>
+        <button class="btn btn-outline" onclick="scrollToSection('top-12-section')" data-key="viewAll">View All</button>
+      </div>
+    </div>
+
+    <!-- صورة الحذاء المميز -->
+    <div class="hero-right">
+      <div class="hero-shoe-stage">
+        <div class="hero-glow"></div>
+        <!-- استبدل src بمسار صورتك الحقيقية -->
+        <div class="hero-shoe-placeholder" id="hero-img-wrap">
+          <svg class="shoe-svg-icon" viewBox="0 0 200 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10 75 Q30 40 70 35 L130 30 Q165 28 180 45 L185 55 Q180 65 165 68 L20 80 Z" fill="#FF1F1F" opacity="0.6"/>
+            <path d="M15 76 Q25 72 40 71 L160 66 Q172 65 178 62 L165 68 L20 80 Z" fill="#880000" opacity="0.8"/>
+            <path d="M70 35 L90 20 Q100 15 115 22 L130 30" fill="#CC1111" opacity="0.7"/>
+            <path d="M95 35 L105 25 M110 34 L118 24 M125 32 L130 24" stroke="white" stroke-width="1.5" opacity="0.4"/>
+            <ellipse cx="30" cy="78" rx="20" ry="6" fill="#555"/>
+          </svg>
+          <span class="placeholder-label">ADD HERO IMAGE</span>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- ── شريط الإحصائيات ── -->
+  <div class="stats-bar reveal">
+    <div class="stat-item">
+      <div class="stat-num">500<span class="red">+</span></div>
+      <div class="stat-label" data-key="statModels">Models</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">12<span class="red">K</span></div>
+      <div class="stat-label" data-key="statCustomers">Customers</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">48<span class="red">H</span></div>
+      <div class="stat-label" data-key="statDelivery">Fast Delivery</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">100<span class="red">%</span></div>
+      <div class="stat-label" data-key="statAuth">Authenticated</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">4.9<span class="red">★</span></div>
+      <div class="stat-label" data-key="statRating">Rating</div>
+    </div>
+  </div>
+
+
+  <!-- ── قسم الـ 12 حذاء الأفضل ── -->
+  <section id="top-12-section">
+    <div class="section-header reveal">
+      <div>
+        <h2 class="section-title"><span class="accent" data-key="topTitle">Top</span> <span data-key="topTitle2">Picks</span></h2>
+        <p class="section-sub" data-key="topSub">Hand-picked selection of the season's finest</p>
+      </div>
+      <a class="view-all-link" data-key="viewAll" href="#" onclick="return false;">View All →</a>
+    </div>
+
+    <!-- شبكة المنتجات - تُملأ ديناميكياً -->
+    <div class="products-grid" id="products-grid">
+      <!-- تُبنى بالجافاسكريبت -->
+    </div>
+  </section>
+
+
+  <!-- ── قسم المجموعات ── -->
+  <section id="collections-section">
+    <div class="section-header reveal">
+      <div>
+        <h2 class="section-title"><span data-key="collTitle">Collections</span></h2>
+        <p class="section-sub" data-key="collSub">Explore curated lines from iconic brands</p>
+      </div>
+    </div>
+
+    <!-- شبكة المجموعات - تُملأ ديناميكياً -->
+    <div class="collections-grid" id="collections-grid">
+      <!-- تُبنى بالجافاسكريبت -->
+    </div>
+  </section>
+
+
+  <!-- ── تذييل الصفحة ── -->
+  <footer id="site-footer">
+    <div class="footer-top">
+
+      <div>
+        <div class="footer-brand-name">STR<span>I</span>DE</div>
+        <p class="footer-desc" data-key="footerDesc">Your destination for premium footwear. Authentic products, fast delivery, and legendary style.</p>
+      </div>
+
+      <div>
+        <div class="footer-col-title" data-key="footerShop">Shop</div>
+        <ul class="footer-links">
+          <li><a href="#" data-key="footNewArr">New Arrivals</a></li>
+          <li><a href="#" data-key="footBest">Best Sellers</a></li>
+          <li><a href="#" data-key="footSale">Sale</a></li>
+          <li><a href="#" data-key="footColl">Collections</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title" data-key="footerInfo">Info</div>
+        <ul class="footer-links">
+          <li><a href="#" data-key="footAbout">About Us</a></li>
+          <li><a href="#" data-key="footContact">Contact</a></li>
+          <li><a href="#" data-key="footShipping">Shipping</a></li>
+          <li><a href="#" data-key="footReturn">Returns</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title" data-key="footerFollow">Follow</div>
+        <ul class="footer-links">
+          <li><a href="#" target="_blank">Instagram</a></li>
+          <li><a href="#" target="_blank">TikTok</a></li>
+          <li><a href="#" target="_blank">Facebook</a></li>
+          <li><a href="#" target="_blank">YouTube</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-copy" data-key="copyright">© 2025 STRIDE. All rights reserved.</div>
+      <div class="footer-copy" data-key="footerMade">Made with ❤️ for sneakerheads</div>
+    </div>
+  </footer>
+
+</div><!-- / main-app -->
+
+
+<!-- ════════════════════════════════════════════════
+     صفحة تفاصيل المجموعة (Collection Detail Page)
+════════════════════════════════════════════════ -->
+<div id="collection-detail-page">
+
+  <div class="collection-detail-header">
+    <button class="back-btn" onclick="closeCollectionPage()">
+      ← <span data-key="back">Back</span>
+    </button>
+    <div class="collection-detail-title" id="coll-detail-name">Jordan 1</div>
+  </div>
+
+  <div class="collection-detail-body">
+    <div class="products-grid" id="collection-products-grid">
+      <!-- تُملأ ديناميكياً -->
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     نافذة تفاصيل المنتج (Product Modal)
+════════════════════════════════════════════════ -->
+<div id="product-modal" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" onclick="closeProductModal()"></div>
+
+  <div class="modal-box">
+
+    <!-- صورة المنتج -->
+    <div class="modal-img-side" id="modal-img-side">
+      <div class="modal-img-glow" id="modal-glow"></div>
+      <div class="modal-shoe-placeholder" id="modal-img-wrap">
+        <svg viewBox="0 0 200 100" style="width:70%;opacity:0.3" fill="none">
+          <path d="M10 75 Q30 40 70 35 L130 30 Q165 28 180 45 L185 55 Q180 65 165 68 L20 80 Z" fill="#FF1F1F"/>
+          <path d="M70 35 L90 20 Q100 15 115 22 L130 30" fill="#CC1111"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- معلومات المنتج -->
+    <div class="modal-info-side">
+      <button class="modal-close" onclick="closeProductModal()" aria-label="Close">✕</button>
+
+      <div>
+        <div class="modal-collection-tag" id="modal-coll-tag">Jordan</div>
+        <h2 class="modal-name" id="modal-name">Air Jordan 1 Retro</h2>
+        <div class="modal-price" id="modal-price">$180</div>
+      </div>
+
+      <!-- اختيار اللون -->
+      <div id="color-section">
+        <span class="option-label" data-key="colorLabel">Color</span>
+        <div class="color-picker" id="color-picker-wrap"></div>
+      </div>
+
+      <!-- اختيار المقاس -->
+      <div>
+        <span class="option-label" data-key="sizeLabel">Select Size (EU)</span>
+        <div class="size-grid" id="size-grid"></div>
+      </div>
+
+      <!-- أزرار الإجراءات -->
+      <div class="modal-actions">
+        <button class="btn btn-red" id="buy-now-btn" onclick="openPayment()" data-key="buyNow">
+          💳 Buy Now
+        </button>
+        <button class="btn btn-green" id="whatsapp-btn" onclick="openWhatsApp()" data-key="whatsapp">
+          💬 WhatsApp
+        </button>
+        <button class="btn btn-ghost" onclick="closeProductModal()" data-key="continueShopping">
+          Continue Shopping
+        </button>
+      </div>
+
+    </div>
+  </div><!-- /modal-box -->
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     نافذة الدفع الآمن (Payment Modal)
+════════════════════════════════════════════════ -->
+<div id="payment-modal" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" onclick="closePayment()"></div>
+
+  <div class="payment-box">
+    <div class="payment-header">
+      <div class="payment-title" data-key="payTitle">Secure Payment</div>
+      <button class="modal-close" style="position:static;width:32px;height:32px;flex-shrink:0" onclick="closePayment()">✕</button>
+    </div>
+
+    <div class="secure-badge">
+      🔒 <span data-key="secureText">256-bit SSL encrypted transaction</span>
+    </div>
+
+    <div class="payment-icons">
+      <div class="pay-icon">VISA</div>
+      <div class="pay-icon">MC</div>
+      <div class="pay-icon">AMEX</div>
+      <div class="pay-icon">PayPal</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" data-key="cardName">Cardholder Name</label>
+      <input type="text" class="form-input" placeholder="John Doe" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" data-key="cardNum">Card Number</label>
+      <input type="text" class="form-input" placeholder="1234 5678 9012 3456" maxlength="19"
+        oninput="formatCard(this)" />
+    </div>
+
+    <div class="form-row">
+      <div class="form-group" style="margin:0">
+        <label class="form-label" data-key="expiry">Expiry</label>
+        <input type="text" class="form-input" placeholder="MM/YY" maxlength="5" />
+      </div>
+      <div class="form-group" style="margin:0">
+        <label class="form-label">CVV</label>
+        <input type="text" class="form-input" placeholder="123" maxlength="4" />
+      </div>
+    </div>
+
+    <div style="margin-top:20px">
+      <button class="btn btn-red" style="width:100%;font-size:16px" onclick="processDemoPayment()" data-key="payBtn">
+        Pay Now →
+      </button>
+    </div>
+
+    <p style="font-size:12px;color:var(--gray-light);text-align:center;margin-top:14px" data-key="payNote">
+      This is a placeholder. Connect your payment gateway here.
+    </p>
+  </div>
+</div>
+
+
+<!-- حاوية الإشعارات -->
+<div class="toast-container" id="toast-container"></div>
+
+
+<!-- ════════════════════════════════════════════════
+     الجافاسكريبت الرئيسي
+════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════
+   ⚙️ بيانات المنتجات - عدّل هنا بسهولة
+   Product Data - Edit Here Easily
+   
+   gradients: [color1, color2] لخلفية الكرت
+   image: '' أو مسار صورتك 'img/shoe1.png'
+   colors: مصفوفة ألوان الخيارات المتاحة
+   sizes: مصفوفة المقاسات المتاحة
+═══════════════════════════════════════════ */
+const PRODUCTS = [
+  {
+    id: 1,
+    name: 'Air Jordan 1 Retro',
+    nameAr: 'اير جوردن 1 ريترو',
+    collection: 'jordan1',
+    price: 180,
+    image: '',  // ← ضع مسار صورتك هنا: 'img/shoe1.png'
+    gradient: ['#FF1F1F', '#880000'],
+    colors: ['#FF1F1F', '#1a1aff', '#000000', '#FFFFFF'],
+    sizes: [38, 39, 40, 41, 42, 43, 44, 45],
+    badge: 'NEW',
+    badgeColor: '',
+    featured: true
+  },
+  {
+    id: 2,
+    name: 'Air Jordan 1 Low',
+    nameAr: 'اير جوردن 1 لو',
+    collection: 'jordan1',
+    price: 150,
+    image: '',
+    gradient: ['#1a1aff', '#000033'],
+    colors: ['#1a1aff', '#000000', '#FFFFFF'],
+    sizes: [38, 39, 40, 41, 42, 43, 44, 45],
+    badge: '',
+    badgeColor: ''
+  },
+  {
+    id: 3,
+    name: 'Air Jordan 2 Retro',
+    nameAr: 'اير جوردن 2 ريترو',
+    collection: 'jordan2',
+    price: 200,
+    image: '',
+    gradient: ['#FFD700', '#B8860B'],
+    colors: ['#FFD700', '#FFFFFF', '#000000'],
+    sizes: [39, 40, 41, 42, 43, 44],
+    badge: 'HOT',
+    badgeColor: ''
+  },
+  {
+    id: 4,
+    name: 'Adidas Campus 00s',
+    nameAr: 'اديداس كامبس 00s',
+    collection: 'adidas',
+    price: 120,
+    image: '',
+    gradient: ['#00C853', '#007733'],
+    colors: ['#00C853', '#FFFFFF', '#000000'],
+    sizes: [38, 39, 40, 41, 42, 43, 44, 45, 46],
+    badge: '',
+    badgeColor: ''
+  },
+  {
+    id: 5,
+    name: 'Nike Air Force 1',
+    nameAr: 'نايك اير فورس 1',
+    collection: 'nike',
+    price: 110,
+    image: '',
+    gradient: ['#FFFFFF', '#CCCCCC'],
+    colors: ['#FFFFFF', '#000000', '#FF1F1F'],
+    sizes: [38, 39, 40, 41, 42, 43, 44, 45],
+    badge: 'CLASSIC',
+    badgeColor: 'blue'
+  },
+  {
+    id: 6,
+    name: 'Yeezy Boost 350',
+    nameAr: 'ييزي بوست 350',
+    collection: 'yeezy',
+    price: 230,
+    image: '',
+    gradient: ['#C8B89A', '#8B7355'],
+    colors: ['#C8B89A', '#444444', '#FFFFFF'],
+    sizes: [40, 41, 42, 43, 44, 45],
+    badge: 'RARE',
+    badgeColor: ''
+  },
+  {
+    id: 7,
+    name: 'Air Jordan 4 Retro',
+    nameAr: 'اير جوردن 4 ريترو',
+    collection: 'jordan4',
+    price: 215,
+    image: '',
+    gradient: ['#FF6600', '#993300'],
+    colors: ['#FF6600', '#000000', '#FFFFFF'],
+    sizes: [39, 40, 41, 42, 43, 44, 45],
+    badge: 'NEW',
+    badgeColor: ''
+  },
+  {
+    id: 8,
+    name: 'New Balance 550',
+    nameAr: 'نيو بالانس 550',
+    collection: 'nb',
+    price: 130,
+    image: '',
+    gradient: ['#E8E8E8', '#AAAAAA'],
+    colors: ['#E8E8E8', '#1a1aff', '#FF1F1F'],
+    sizes: [38, 39, 40, 41, 42, 43, 44, 45, 46],
+    badge: '',
+    badgeColor: ''
+  },
+  {
+    id: 9,
+    name: 'Puma Suede Classic',
+    nameAr: 'بوما سويد كلاسيك',
+    collection: 'puma',
+    price: 95,
+    image: '',
+    gradient: ['#222222', '#555555'],
+    colors: ['#000000', '#FF1F1F', '#FFFFFF'],
+    sizes: [38, 39, 40, 41, 42, 43, 44],
+    badge: '',
+    badgeColor: ''
+  },
+  {
+    id: 10,
+    name: 'Air Jordan 3 Retro',
+    nameAr: 'اير جوردن 3 ريترو',
+    collection: 'jordan3',
+    price: 195,
+    image: '',
+    gradient: ['#111111', '#333333'],
+    colors: ['#000000', '#FFFFFF', '#FF1F1F'],
+    sizes: [39, 40, 41, 42, 43, 44, 45],
+    badge: 'HOT',
+    badgeColor: ''
+  },
+  {
+    id: 11,
+    name: 'Adidas Samba OG',
+    nameAr: 'اديداس سامبا OG',
+    collection: 'adidas',
+    price: 115,
+    image: '',
+    gradient: ['#003366', '#0057FF'],
+    colors: ['#003366', '#FFFFFF', '#00C853'],
+    sizes: [38, 39, 40, 41, 42, 43, 44, 45],
+    badge: 'TREND',
+    badgeColor: 'blue'
+  },
+  {
+    id: 12,
+    name: 'Nike Dunk Low',
+    nameAr: 'نايك دانك لو',
+    collection: 'nike',
+    price: 130,
+    image: '',
+    gradient: ['#FF1F1F', '#003399'],
+    colors: ['#FF1F1F', '#003399', '#FFFFFF'],
+    sizes: [38, 39, 40, 41, 42, 43, 44, 45],
+    badge: 'ICONIC',
+    badgeColor: 'blue'
+  }
+];
+
+/* ═══════════════════════════════════════════
+   📦 بيانات المجموعات
+   Collections Data
+═══════════════════════════════════════════ */
+const COLLECTIONS = [
+  { id: 'jordan1',  name: 'Jordan 1',       tag: 'Nike',    gradient: 'linear-gradient(135deg, #FF1F1F 0%, #880000 100%)' },
+  { id: 'jordan2',  name: 'Jordan 2',       tag: 'Nike',    gradient: 'linear-gradient(135deg, #FFD700 0%, #8B4000 100%)' },
+  { id: 'jordan3',  name: 'Jordan 3',       tag: 'Nike',    gradient: 'linear-gradient(135deg, #222 0%, #555 100%)' },
+  { id: 'jordan4',  name: 'Jordan 4',       tag: 'Nike',    gradient: 'linear-gradient(135deg, #FF6600 0%, #220000 100%)' },
+  { id: 'adidas',   name: 'Adidas Campus',  tag: 'Adidas',  gradient: 'linear-gradient(135deg, #00C853 0%, #003311 100%)' },
+  { id: 'nike',     name: 'Nike Classics',  tag: 'Nike',    gradient: 'linear-gradient(135deg, #0057FF 0%, #000011 100%)' },
+  { id: 'yeezy',    name: 'Yeezy',          tag: 'Adidas',  gradient: 'linear-gradient(135deg, #C8B89A 0%, #333 100%)' },
+  { id: 'nb',       name: 'New Balance',    tag: 'NB',      gradient: 'linear-gradient(135deg, #E8E8E8 0%, #555 100%)' },
+  { id: 'puma',     name: 'Puma Suede',     tag: 'Puma',    gradient: 'linear-gradient(135deg, #222 0%, #888 100%)' }
+];
+
+/* ═══════════════════════════════════════════
+   🌍 ترجمات متعددة اللغات
+   Multi-Language Translations
+═══════════════════════════════════════════ */
+const TRANSLATIONS = {
+  en: {
+    searchPlaceholder: 'Search shoes...',
+    featuredBadge:     '● New Drop',
+    heroDesc:          'Legendary design meets premium comfort. The icon reborn for a new generation of street and sport.',
+    priceLabel:        'Starting Price',
+    shopNow:           'Shop Now ↗',
+    viewAll:           'View All',
+    statModels:        'Models',
+    statCustomers:     'Customers',
+    statDelivery:      'Fast Delivery',
+    statAuth:          'Authenticated',
+    statRating:        'Rating',
+    topTitle:          'Top',
+    topTitle2:         'Picks',
+    topSub:            "Hand-picked selection of the season's finest",
+    collTitle:         'Collections',
+    collSub:           'Explore curated lines from iconic brands',
+    colorLabel:        'Color',
+    sizeLabel:         'Select Size (EU)',
+    buyNow:            '💳 Buy Now',
+    whatsapp:          '💬 WhatsApp',
+    continueShopping:  'Continue Shopping',
+    payTitle:          'Secure Payment',
+    secureText:        '256-bit SSL encrypted transaction',
+    cardName:          'Cardholder Name',
+    cardNum:           'Card Number',
+    expiry:            'Expiry',
+    payBtn:            'Pay Now →',
+    payNote:           'This is a placeholder. Connect your payment gateway here.',
+    back:              'Back',
+    footerDesc:        'Your destination for premium footwear. Authentic products, fast delivery, and legendary style.',
+    footerShop:        'Shop',
+    footNewArr:        'New Arrivals',
+    footBest:          'Best Sellers',
+    footSale:          'Sale',
+    footColl:          'Collections',
+    footerInfo:        'Info',
+    footAbout:         'About Us',
+    footContact:       'Contact',
+    footShipping:      'Shipping',
+    footReturn:        'Returns',
+    footerFollow:      'Follow',
+    copyright:         '© 2025 STRIDE. All rights reserved.',
+    footerMade:        'Made with ❤️ for sneakerheads',
+    cartEmpty:         'Cart is empty',
+    paySuccess:        'Order placed! We\'ll contact you soon.',
+    sizeRequired:      'Please select a size first!',
+    models:            'models',
+    explore:           'Explore →'
+  },
+  ar: {
+    searchPlaceholder: 'ابحث عن أحذية...',
+    featuredBadge:     '● وصل جديد',
+    heroDesc:          'تصميم أسطوري يلتقي براحة فاخرة. الأيقونة تُولد من جديد لجيل جديد من الشارع والرياضة.',
+    priceLabel:        'السعر يبدأ من',
+    shopNow:           'تسوق الآن ↗',
+    viewAll:           'عرض الكل',
+    statModels:        'طراز',
+    statCustomers:     'عميل',
+    statDelivery:      'توصيل سريع',
+    statAuth:          'أصلي 100%',
+    statRating:        'تقييم',
+    topTitle:          'أفضل',
+    topTitle2:         'الاختيارات',
+    topSub:            'اختيارات مميزة من أجمل موديلات الموسم',
+    collTitle:         'المجموعات',
+    collSub:           'استكشف خطوط المجموعات من العلامات الأيقونية',
+    colorLabel:        'اللون',
+    sizeLabel:         'اختر المقاس (EU)',
+    buyNow:            '💳 اشتر الآن',
+    whatsapp:          '💬 واتساب',
+    continueShopping:  'متابعة التسوق',
+    payTitle:          'دفع آمن',
+    secureText:        'معاملة مشفرة بـ SSL 256-bit',
+    cardName:          'اسم حامل البطاقة',
+    cardNum:           'رقم البطاقة',
+    expiry:            'تاريخ الانتهاء',
+    payBtn:            'ادفع الآن →',
+    payNote:           'هذا عنصر نائب. وصّل بوابة الدفع الخاصة بك هنا.',
+    back:              'رجوع',
+    footerDesc:        'وجهتك للأحذية الفاخرة. منتجات أصلية، توصيل سريع، وأسلوب أسطوري.',
+    footerShop:        'تسوق',
+    footNewArr:        'وصل حديثاً',
+    footBest:          'الأكثر مبيعاً',
+    footSale:          'تخفيضات',
+    footColl:          'المجموعات',
+    footerInfo:        'معلومات',
+    footAbout:         'من نحن',
+    footContact:       'اتصل بنا',
+    footShipping:      'الشحن',
+    footReturn:        'الإرجاع',
+    footerFollow:      'تابعنا',
+    copyright:         '© 2025 STRIDE. جميع الحقوق محفوظة.',
+    footerMade:        'صُنع بـ ❤️ لعشاق الأحذية',
+    cartEmpty:         'السلة فارغة',
+    paySuccess:        'تم تقديم الطلب! سنتواصل معك قريباً.',
+    sizeRequired:      'يرجى اختيار المقاس أولاً!',
+    models:            'طراز',
+    explore:           'استكشف →'
+  },
+  fr: {
+    searchPlaceholder: 'Rechercher des chaussures...',
+    featuredBadge:     '● Nouvelle Collection',
+    heroDesc:          'Design légendaire rencontre confort premium. L\'icône renouvelée pour une nouvelle génération.',
+    priceLabel:        'À partir de',
+    shopNow:           'Acheter ↗',
+    viewAll:           'Voir tout',
+    statModels:        'Modèles',
+    statCustomers:     'Clients',
+    statDelivery:      'Livraison rapide',
+    statAuth:          'Authentifié',
+    statRating:        'Note',
+    topTitle:          'Meilleures',
+    topTitle2:         'Sélections',
+    topSub:            'La sélection de la saison',
+    collTitle:         'Collections',
+    collSub:           'Explorez les lignes des marques emblématiques',
+    colorLabel:        'Couleur',
+    sizeLabel:         'Choisir la taille (EU)',
+    buyNow:            '💳 Acheter maintenant',
+    whatsapp:          '💬 WhatsApp',
+    continueShopping:  'Continuer les achats',
+    payTitle:          'Paiement sécurisé',
+    secureText:        'Transaction chiffrée SSL 256 bits',
+    cardName:          'Nom du titulaire',
+    cardNum:           'Numéro de carte',
+    expiry:            'Expiration',
+    payBtn:            'Payer →',
+    payNote:           'Connectez votre passerelle de paiement ici.',
+    back:              'Retour',
+    footerDesc:        'Votre destination pour les chaussures premium. Style légendaire.',
+    footerShop:        'Boutique',
+    footNewArr:        'Nouveautés',
+    footBest:          'Meilleures ventes',
+    footSale:          'Soldes',
+    footColl:          'Collections',
+    footerInfo:        'Info',
+    footAbout:         'À propos',
+    footContact:       'Contact',
+    footShipping:      'Livraison',
+    footReturn:        'Retours',
+    footerFollow:      'Suivre',
+    copyright:         '© 2025 STRIDE. Tous droits réservés.',
+    footerMade:        'Fait avec ❤️ pour les passionnés',
+    cartEmpty:         'Panier vide',
+    paySuccess:        'Commande passée! Nous vous contacterons bientôt.',
+    sizeRequired:      'Veuillez d\'abord choisir une taille!',
+    models:            'modèles',
+    explore:           'Explorer →'
+  },
+  es: {
+    searchPlaceholder: 'Buscar zapatillas...',
+    featuredBadge:     '● Nueva Llegada',
+    heroDesc:          'Diseño legendario con comodidad premium. El icono renacido para una nueva generación.',
+    priceLabel:        'Precio desde',
+    shopNow:           'Comprar ↗',
+    viewAll:           'Ver todo',
+    statModels:        'Modelos',
+    statCustomers:     'Clientes',
+    statDelivery:      'Entrega rápida',
+    statAuth:          'Autenticado',
+    statRating:        'Valoración',
+    topTitle:          'Mejores',
+    topTitle2:         'Selecciones',
+    topSub:            'Selección de lo mejor de la temporada',
+    collTitle:         'Colecciones',
+    collSub:           'Explora líneas de marcas icónicas',
+    colorLabel:        'Color',
+    sizeLabel:         'Seleccionar talla (EU)',
+    buyNow:            '💳 Comprar ahora',
+    whatsapp:          '💬 WhatsApp',
+    continueShopping:  'Seguir comprando',
+    payTitle:          'Pago seguro',
+    secureText:        'Transacción cifrada SSL de 256 bits',
+    cardName:          'Nombre del titular',
+    cardNum:           'Número de tarjeta',
+    expiry:            'Vencimiento',
+    payBtn:            'Pagar →',
+    payNote:           'Conecta tu pasarela de pago aquí.',
+    back:              'Volver',
+    footerDesc:        'Tu destino para calzado premium. Estilo legendario.',
+    footerShop:        'Tienda',
+    footNewArr:        'Novedades',
+    footBest:          'Más vendidos',
+    footSale:          'Ofertas',
+    footColl:          'Colecciones',
+    footerInfo:        'Info',
+    footAbout:         'Nosotros',
+    footContact:       'Contacto',
+    footShipping:      'Envío',
+    footReturn:        'Devoluciones',
+    footerFollow:      'Seguir',
+    copyright:         '© 2025 STRIDE. Todos los derechos reservados.',
+    footerMade:        'Hecho con ❤️ para amantes del calzado',
+    cartEmpty:         'Carrito vacío',
+    paySuccess:        '¡Pedido realizado! Te contactaremos pronto.',
+    sizeRequired:      '¡Por favor selecciona primero una talla!',
+    models:            'modelos',
+    explore:           'Explorar →'
+  },
+  it: {
+    searchPlaceholder: 'Cerca scarpe...',
+    featuredBadge:     '● Nuova Collezione',
+    heroDesc:          'Design leggendario incontra comfort premium. L\'icona rinata per una nuova generazione.',
+    priceLabel:        'Prezzo da',
+    shopNow:           'Acquista ↗',
+    viewAll:           'Vedi tutto',
+    statModels:        'Modelli',
+    statCustomers:     'Clienti',
+    statDelivery:      'Consegna rapida',
+    statAuth:          'Autenticato',
+    statRating:        'Valutazione',
+    topTitle:          'Migliori',
+    topTitle2:         'Scelte',
+    topSub:            'Selezione curata dei migliori della stagione',
+    collTitle:         'Collezioni',
+    collSub:           'Esplora le linee dei brand iconici',
+    colorLabel:        'Colore',
+    sizeLabel:         'Seleziona taglia (EU)',
+    buyNow:            '💳 Acquista ora',
+    whatsapp:          '💬 WhatsApp',
+    continueShopping:  'Continua lo shopping',
+    payTitle:          'Pagamento sicuro',
+    secureText:        'Transazione criptata SSL 256 bit',
+    cardName:          'Nome del titolare',
+    cardNum:           'Numero carta',
+    expiry:            'Scadenza',
+    payBtn:            'Paga ora →',
+    payNote:           'Collega il tuo gateway di pagamento qui.',
+    back:              'Indietro',
+    footerDesc:        'La tua destinazione per calzature premium. Stile leggendario.',
+    footerShop:        'Negozio',
+    footNewArr:        'Nuovi arrivi',
+    footBest:          'Più venduti',
+    footSale:          'Saldi',
+    footColl:          'Collezioni',
+    footerInfo:        'Info',
+    footAbout:         'Chi siamo',
+    footContact:       'Contatti',
+    footShipping:      'Spedizione',
+    footReturn:        'Resi',
+    footerFollow:      'Seguici',
+    copyright:         '© 2025 STRIDE. Tutti i diritti riservati.',
+    footerMade:        'Fatto con ❤️ per gli appassionati',
+    cartEmpty:         'Carrello vuoto',
+    paySuccess:        'Ordine effettuato! Ti contatteremo presto.',
+    sizeRequired:      'Seleziona prima una taglia!',
+    models:            'modelli',
+    explore:           'Esplora →'
+  }
+};
+
+/* ═══════════════════════════════════════════
+   🌐 إعداد اللغة
+   Language Management
+═══════════════════════════════════════════ */
+let currentLang = 'en';
+
+// T() = الحصول على نص مترجم
+function T(key) {
+  return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key])
+    ? TRANSLATIONS[currentLang][key]
+    : (TRANSLATIONS['en'][key] || key);
+}
+
+// تطبيق اللغة على كل العناصر
+function setLanguage(lang) {
+  currentLang = lang;
+  const isRTL = (lang === 'ar');
+  document.documentElement.lang = lang;
+  document.documentElement.dir = isRTL ? 'rtl' : 'ltr';
+
+  // تحديث كل العناصر التي لها data-key
+  document.querySelectorAll('[data-key]').forEach(el => {
+    const key = el.getAttribute('data-key');
+    const txt = T(key);
+    if (el.tagName === 'INPUT') {
+      el.placeholder = txt;
+    } else {
+      el.textContent = txt;
+    }
+  });
+
+  // إعادة رسم الشبكات مع الترجمة
+  renderProducts(PRODUCTS);
+  renderCollections();
+}
+
+
+/* ═══════════════════════════════════════════
+   🎬 أنيميشن الإدخال
+   Intro Animation
+═══════════════════════════════════════════ */
+function runIntroAnimation() {
+  const brandName = 'STRIDE';
+  const lettersWrap = document.getElementById('intro-letters');
+
+  // بناء حروف الشعار
+  brandName.split('').forEach((char, i) => {
+    const span = document.createElement('span');
+    span.className = 'intro-letter';
+    span.textContent = char;
+    span.style.color = char === 'I' ? 'var(--red)' : '';
+    lettersWrap.appendChild(span);
+  });
+
+  const tl = gsap.timeline();
+
+  // تحريك شريط التحميل
+  tl.to('#intro-bar', {
+    width: '100%',
+    duration: 1.4,
+    ease: 'power2.inOut'
+  });
+
+  // ظهور الحروف بشكل متتابع
+  tl.to('.intro-letter', {
+    opacity: 1,
+    y: 0,
+    skewY: 0,
+    duration: 0.6,
+    stagger: 0.08,
+    ease: 'power3.out'
+  }, '-=0.8');
+
+  // ظهور الشعار الثانوي
+  tl.to('#intro-tagline', {
+    opacity: 1,
+    y: 0,
+    duration: 0.5,
+    ease: 'power2.out'
+  }, '-=0.2');
+
+  // انتظار قصير ثم تلاشي
+  tl.to('#intro-screen', {
+    opacity: 0,
+    duration: 0.5,
+    delay: 0.6,
+    ease: 'power2.in',
+    onComplete: () => {
+      document.getElementById('intro-screen').style.display = 'none';
+    }
+  });
+
+  // ظهور التطبيق الرئيسي
+  tl.to('#main-app', {
+    opacity: 1,
+    duration: 0.6,
+    ease: 'power2.out'
+  }, '-=0.3');
+
+  // تحريك عناصر الهيرو
+  tl.from('#site-header', {
+    y: -60,
+    opacity: 0,
+    duration: 0.5,
+    ease: 'power2.out'
+  }, '-=0.4');
+
+  tl.from('.hero-badge', { y: 30, opacity: 0, duration: 0.5, ease: 'power2.out' }, '-=0.3');
+  tl.from('#hero-title', { y: 50, opacity: 0, duration: 0.6, ease: 'power3.out' }, '-=0.4');
+  tl.from('.hero-desc', { y: 30, opacity: 0, duration: 0.5, ease: 'power2.out' }, '-=0.3');
+  tl.from('.hero-price-row', { y: 20, opacity: 0, duration: 0.5, ease: 'power2.out' }, '-=0.3');
+  tl.from('.hero-actions .btn', { y: 20, opacity: 0, stagger: 0.1, duration: 0.5, ease: 'power2.out' }, '-=0.3');
+  tl.from('.hero-right', { x: 60, opacity: 0, duration: 0.7, ease: 'power3.out' }, '-=0.5');
+}
+
+
+/* ═══════════════════════════════════════════
+   🃏 رسم بطاقات المنتجات
+   Render Product Cards
+═══════════════════════════════════════════ */
+function renderProducts(list, containerId = 'products-grid') {
+  const grid = document.getElementById(containerId);
+  if (!grid) return;
+
+  if (list.length === 0) {
+    grid.innerHTML = `
+      <div class="no-results">
+        <h3>🔍</h3>
+        <p style="color:var(--gray-light)">No products found</p>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map((p, idx) => {
+    const displayName = (currentLang === 'ar' && p.nameAr) ? p.nameAr : p.name;
+    const colors = p.colors || ['#FF1F1F'];
+    const colorDots = colors.map((c, ci) =>
+      `<div class="color-dot ${ci===0?'active':''}" style="background:${c}" onclick="event.stopPropagation()"></div>`
+    ).join('');
+
+    const badgeHTML = p.badge
+      ? `<div class="card-badge ${p.badgeColor||''}">${p.badge}</div>` : '';
+
+    const imgContent = p.image
+      ? `<img src="${p.image}" alt="${displayName}" loading="lazy" />`
+      : `<svg viewBox="0 0 200 100" style="width:72%;opacity:0.25" fill="none">
+           <path d="M10 75 Q30 40 70 35 L130 30 Q165 28 180 45 L185 55 Q180 65 165 68 L20 80 Z" fill="${p.colors[0]||'#FF1F1F'}"/>
+           <path d="M70 35 L90 20 Q100 15 115 22 L130 30" fill="${p.colors[0]||'#FF1F1F'}" opacity="0.7"/>
+         </svg>`;
+
+    return `
+      <div class="product-card reveal reveal-delay-${(idx%5)+1}"
+           onclick="openProductModal(PRODUCTS.find(x=>x.id===${p.id}))"
+           role="button"
+           tabindex="0"
+           aria-label="${displayName}">
+
+        <div class="card-img-wrap">
+          ${badgeHTML}
+          <div class="card-img-bg"
+               style="background: linear-gradient(135deg, ${p.gradient[0]}22, ${p.gradient[1]}44)">
+            ${imgContent}
+          </div>
+          <div class="card-overlay"></div>
+          <button class="btn btn-red card-quick-buy" data-key="buyNow">${T('buyNow')}</button>
+        </div>
+
+        <div class="card-body">
+          <div class="card-collection">${p.collection.toUpperCase()}</div>
+          <div class="card-name">${displayName}</div>
+          <div class="card-footer">
+            <div class="card-price">$${p.price} <span>USD</span></div>
+            <div class="card-colors">${colorDots}</div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  // تفعيل مراقب الظهور عند التمرير
+  observeReveal();
+}
+
+
+/* ═══════════════════════════════════════════
+   🗂️ رسم المجموعات
+   Render Collections
+═══════════════════════════════════════════ */
+function renderCollections() {
+  const grid = document.getElementById('collections-grid');
+  if (!grid) return;
+
+  grid.innerHTML = COLLECTIONS.map(c => {
+    const count = PRODUCTS.filter(p => p.collection === c.id).length;
+    return `
+      <div class="collection-card reveal"
+           onclick="openCollectionPage('${c.id}')"
+           role="button" tabindex="0">
+
+        <div class="collection-bg" style="background:${c.gradient}; position:absolute; inset:0;"></div>
+        <div class="collection-overlay"></div>
+
+        <div class="collection-content">
+          <div class="collection-tag">${c.tag}</div>
+          <div class="collection-name">${c.name}</div>
+          <div class="collection-arrow">
+            <div class="collection-count">${count} ${T('models')}</div>
+            <div class="arrow-btn">${T('explore').replace('→','').trim()} →</div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  observeReveal();
+}
+
+
+/* ═══════════════════════════════════════════
+   🔍 البحث الديناميكي
+   Live Search Filtering
+═══════════════════════════════════════════ */
+document.getElementById('search-input').addEventListener('input', function() {
+  const q = this.value.toLowerCase().trim();
+
+  if (!q) {
+    renderProducts(PRODUCTS);
+    return;
+  }
+
+  const filtered = PRODUCTS.filter(p => {
+    const name = p.name.toLowerCase();
+    const nameAr = (p.nameAr || '').toLowerCase();
+    const coll = p.collection.toLowerCase();
+    return name.includes(q) || nameAr.includes(q) || coll.includes(q);
+  });
+
+  renderProducts(filtered);
+});
+
+
+/* ═══════════════════════════════════════════
+   📱 صفحة تفاصيل المجموعة
+   Collection Detail Page
+═══════════════════════════════════════════ */
+function openCollectionPage(collId) {
+  const coll = COLLECTIONS.find(c => c.id === collId);
+  if (!coll) return;
+
+  const products = PRODUCTS.filter(p => p.collection === collId);
+
+  document.getElementById('coll-detail-name').textContent = coll.name;
+  renderProducts(products, 'collection-products-grid');
+
+  const page = document.getElementById('collection-detail-page');
+  page.classList.add('open');
+  page.scrollTop = 0;
+
+  // أنيميشن دخول
+  gsap.from('#collection-detail-page', {
+    x: 40,
+    opacity: 0,
+    duration: 0.4,
+    ease: 'power2.out'
+  });
+
+  document.body.style.overflow = 'hidden';
+}
+
+function closeCollectionPage() {
+  const page = document.getElementById('collection-detail-page');
+  gsap.to(page, {
+    x: 40,
+    opacity: 0,
+    duration: 0.3,
+    ease: 'power2.in',
+    onComplete: () => {
+      page.classList.remove('open');
+      gsap.set(page, { x: 0, opacity: 1 });
+    }
+  });
+  document.body.style.overflow = '';
+}
+
+
+/* ═══════════════════════════════════════════
+   🛍️ نافذة تفاصيل المنتج
+   Product Modal
+═══════════════════════════════════════════ */
+let activeProduct = null;
+let selectedSize = null;
+let selectedColor = null;
+
+function openProductModal(product) {
+  if (!product) return;
+  activeProduct = product;
+  selectedSize = null;
+  selectedColor = product.colors[0];
+
+  // تعيين اسم المنتج
+  const displayName = (currentLang === 'ar' && product.nameAr) ? product.nameAr : product.name;
+  document.getElementById('modal-name').textContent = displayName;
+  document.getElementById('modal-coll-tag').textContent = product.collection.toUpperCase();
+  document.getElementById('modal-price').textContent = '$' + product.price;
+
+  // تحديث صورة المنتج
+  const imgWrap = document.getElementById('modal-img-wrap');
+  if (product.image) {
+    imgWrap.innerHTML = `<img src="${product.image}" class="modal-shoe-img" alt="${displayName}">`;
+  } else {
+    imgWrap.innerHTML = `
+      <svg viewBox="0 0 200 100" style="width:80%;opacity:0.35" fill="none">
+        <path d="M10 75 Q30 40 70 35 L130 30 Q165 28 180 45 L185 55 Q180 65 165 68 L20 80 Z" fill="${product.colors[0]||'#FF1F1F'}"/>
+        <path d="M70 35 L90 20 Q100 15 115 22 L130 30" fill="${product.colors[0]||'#FF1F1F'}" opacity="0.7"/>
+        <path d="M95 35 L105 25 M110 34 L118 24 M125 32 L130 24" stroke="white" stroke-width="2" opacity="0.3"/>
+      </svg>`;
+  }
+
+  // تحديث توهج الصورة
+  document.getElementById('modal-glow').style.background =
+    `radial-gradient(ellipse, ${product.gradient[0]}66, transparent)`;
+  document.getElementById('modal-img-side').style.background =
+    `linear-gradient(135deg, ${product.gradient[0]}22, ${product.gradient[1]}44)`;
+
+  // بناء منتقي الألوان
+  const colorWrap = document.getElementById('color-picker-wrap');
+  colorWrap.innerHTML = (product.colors || []).map((c, i) => `
+    <button class="color-swatch ${i===0?'selected':''}"
+      style="background:${c}; outline: 2px solid ${c}44"
+      onclick="selectColor(this, '${c}')"
+      aria-label="Color ${i+1}">
+    </button>`).join('');
+
+  // بناء شبكة المقاسات
+  const sizeGrid = document.getElementById('size-grid');
+  sizeGrid.innerHTML = (product.sizes || []).map(s => `
+    <button class="size-btn" onclick="selectSize(this, ${s})">${s}</button>
+  `).join('');
+
+  // تحديث نصوص الأزرار
+  document.getElementById('buy-now-btn').textContent = T('buyNow');
+  document.getElementById('whatsapp-btn').textContent = T('whatsapp');
+
+  // فتح النافذة
+  document.getElementById('product-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeProductModal() {
+  document.getElementById('product-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function selectSize(btn, size) {
+  document.querySelectorAll('#size-grid .size-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedSize = size;
+}
+
+function selectColor(btn, color) {
+  document.querySelectorAll('.color-swatch').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedColor = color;
+}
+
+
+/* ═══════════════════════════════════════════
+   💳 نافذة الدفع
+   Payment Modal
+═══════════════════════════════════════════ */
+function openPayment() {
+  if (!selectedSize) {
+    showToast('⚠️ ' + T('sizeRequired'), 'red');
+    // تأثير هز شبكة المقاسات
+    const sg = document.getElementById('size-grid');
+    sg.style.animation = 'none';
+    gsap.to(sg, { x: 10, duration: 0.08, yoyo: true, repeat: 5, ease: 'power1.inOut' });
+    return;
+  }
+  document.getElementById('payment-modal').classList.add('open');
+}
+
+function closePayment() {
+  document.getElementById('payment-modal').classList.remove('open');
+}
+
+function formatCard(input) {
+  let val = input.value.replace(/\D/g, '').slice(0, 16);
+  val = val.match(/.{1,4}/g)?.join(' ') || val;
+  input.value = val;
+}
+
+function processDemoPayment() {
+  closePayment();
+  closeProductModal();
+  showToast('✅ ' + T('paySuccess'), 'green');
+}
+
+
+/* ═══════════════════════════════════════════
+   💬 WhatsApp
+   رقم واتساب - غيّره في متغيرات CSS
+   أو مباشرة في الدالة أدناه
+═══════════════════════════════════════════ */
+const WHATSAPP_NUMBER = '212600000000'; // ← غيّر رقم واتساب هنا
+
+function openWhatsApp() {
+  if (!activeProduct) return;
+  const name = activeProduct.name;
+  const price = activeProduct.price;
+  const size  = selectedSize ? `Size: ${selectedSize}` : 'Size: TBD';
+  const color = selectedColor ? `Color: ${selectedColor}` : '';
+  const msg   = encodeURIComponent(`Hi! I'm interested in: ${name}\nPrice: $${price}\n${size}\n${color}`);
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank');
+}
+
+
+/* ═══════════════════════════════════════════
+   🔔 إشعارات Toast
+   Toast Notifications
+═══════════════════════════════════════════ */
+function showToast(message, type = 'white') {
+  const colorMap = { red: '#FF1F1F', blue: '#0057FF', green: '#00C853', white: '#FFFFFF' };
+  const container = document.getElementById('toast-container');
+
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = `<div class="toast-dot" style="background:${colorMap[type]||'#fff'}"></div>${message}`;
+
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.classList.add('removing');
+    setTimeout(() => toast.remove(), 300);
+  }, 3500);
+}
+
+
+/* ═══════════════════════════════════════════
+   👁️ مراقب الظهور عند التمرير
+   Scroll Reveal Observer
+═══════════════════════════════════════════ */
+function observeReveal() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in-view');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal:not(.in-view)').forEach(el => observer.observe(el));
+}
+
+
+/* ═══════════════════════════════════════════
+   🔧 أدوات مساعدة
+   Utility Functions
+═══════════════════════════════════════════ */
+function scrollToSection(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// إغلاق النوافذ بـ Escape
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeProductModal();
+    closePayment();
+    closeCollectionPage();
+  }
+});
+
+// تفعيل البطاقات بالكيبورد
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.classList.contains('product-card')) {
+    e.target.click();
+  }
+});
+
+
+/* ═══════════════════════════════════════════
+   🚀 تشغيل الصفحة
+   Page Initialization
+═══════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  // رسم المنتجات والمجموعات
+  renderProducts(PRODUCTS);
+  renderCollections();
+
+  // تشغيل أنيميشن الإدخال
+  runIntroAnimation();
+
+  // مراقبة الظهور عند التمرير
+  observeReveal();
+
+  // تأخير مراقبة إضافية بعد التحريكات
+  setTimeout(observeReveal, 1500);
+});
+</script>
+
+</body>
+</html>
